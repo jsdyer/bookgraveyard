@@ -122,6 +122,9 @@ def main():
                 page.screenshot(path=str(screenshots/'desktop.png'), full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.set_viewport_size({'width':320,'height':740})
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                assert page.locator('.hero h1 em').evaluate('e=>e.getBoundingClientRect().right <= window.innerWidth - 16')
                 page.screenshot(path=str(screenshots/'mobile.png'), full_page=True)
                 assert not errors, errors
                 browser.close()
