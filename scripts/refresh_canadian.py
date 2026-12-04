@@ -38,6 +38,9 @@ def capture(config):
         if epub_source:
             if not re.fullmatch(r'https://standardebooks\.org/ebooks/[a-z0-9-]+/[a-z0-9-]+',epub_source):raise ValueError('Unsupported EPUB catalogue URL')
             html=get(epub_source).decode('utf-8');epub_offered=bool(re.search(r'href="[^"]+\.epub"',html))
+        passages=[p for p in passages if '\ufffd' not in p['text']]
+        if not passages: raise ValueError('No clean passages')
+        for i,p in enumerate(passages): p['index']=i+1
         books.append({'epubCatalogue':epub_source,'epubOffered':epub_offered,'epubCatalogueCheckedAt':checked if epub_source else None,**entry,'title':meta.get('title',id),'author':meta.get('creator',''),'checkedAt':checked,'wordCount':words,'passages':passages,'epubListed':any('epub' in f.get('format','').lower() for f in files),'source':'https://archive.org/details/'+id,'textSource':url,'formatsSource':'https://www.gutenberg.org/ebooks/'+str(entry['gutenbergId']),'rights':'Mirror records NOT_IN_COPYRIGHT in the United States; confirm rights where you are.','wordCountMethod':'Approximate words in mirrored plain text, excluding recognized Gutenberg licence delimiters; may include front matter.'})
     return {'schema':'bookgraveyard.canadian.v1','checkedAt':checked,'books':books}
 if __name__=='__main__':

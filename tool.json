@@ -1,7 +1,7 @@
 {
   "id": "bookgraveyard",
   "title": "Book Graveyard",
-  "description": "Explore Canadian-author shelves, compare editions, estimate reading time and save books for later.",
+  "description": "Read and share passages from Canadian classics, sort by reading time and compare editions in the wider catalogue.",
   "category": "media",
   "tags": [
     "books",
@@ -17,6 +17,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Searches Open Library book and edition metadata, with a dated opening selection and reading links."
+    "detail": "Selected Gutenberg texts mirrored by Internet Archive supply reading samples alongside live Open Library and HathiTrust lookups."
   }
 }

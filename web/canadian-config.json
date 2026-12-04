@@ -26,6 +26,84 @@
       "gutenbergId": 12874,
       "region": "British Columbia author / northern Canada journey",
       "shelf": "British Columbia"
+    },
+    {
+      "id": "arcadianadventur04020gut",
+      "gutenbergId": 4020,
+      "region": "Ontario author",
+      "shelf": "Ontario author"
+    },
+    {
+      "id": "canadiancrusoes08382gut",
+      "gutenbergId": 8382,
+      "region": "Ontario",
+      "shelf": "Ontario"
+    },
+    {
+      "id": "legendsofvancouv03478gut",
+      "gutenbergId": 3478,
+      "region": "British Columbia",
+      "shelf": "British Columbia"
+    },
+    {
+      "id": "roughingitintheb04389gut",
+      "gutenbergId": 4389,
+      "region": "Ontario",
+      "shelf": "Ontario"
+    },
+    {
+      "id": "sowingseedsindan04376gut",
+      "gutenbergId": 4376,
+      "region": "Manitoba",
+      "shelf": "Manitoba"
+    },
+    {
+      "id": "thebackwoodsofca13559gut",
+      "gutenbergId": 13559,
+      "region": "Ontario",
+      "shelf": "Ontario"
+    },
+    {
+      "id": "theblackcreeksto10164gut",
+      "gutenbergId": 10164,
+      "region": "Manitoba author",
+      "shelf": "Manitoba author"
+    },
+    {
+      "id": "theforeigner03466gut",
+      "gutenbergId": 3466,
+      "region": "Saskatchewan",
+      "shelf": "Saskatchewan"
+    },
+    {
+      "id": "thegoldendog02735gut",
+      "gutenbergId": 2735,
+      "region": "Quebec",
+      "shelf": "Quebec"
+    },
+    {
+      "id": "theimperialist05301gut",
+      "gutenbergId": 5301,
+      "region": "Ontario",
+      "shelf": "Ontario"
+    },
+    {
+      "id": "theshagganappi05769gut",
+      "gutenbergId": 5769,
+      "region": "Canadian stories",
+      "shelf": "Canadian stories"
+    },
+    {
+      "id": "theskypilotatale03248gut",
+      "gutenbergId": 3248,
+      "region": "Western Canada",
+      "shelf": "Western Canada"
+    },
+    {
+      "id": "wildanimalsihave03031gut",
+      "gutenbergId": 3031,
+      "region": "Canadian wildlife writing",
+      "shelf": "Canadian wildlife writing"
     }
   ]
 }

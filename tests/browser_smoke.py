@@ -54,6 +54,16 @@ def main():
                 assert len(requests) == 0, 'Page load must not query the provider'
                 initial_count = page.locator('#results .book-card').count()
                 page.locator('#canadian-books article').first.wait_for()
+                page.get_by_role('link',name='Legends of Vancouver',exact=True).first.click()
+                page.get_by_role('button',name='Next passage').click()
+                page.wait_for_url('**#book=legendsofvancouv03478gut&sample=2')
+                page.reload()
+                assert 'Sample 2 of' in page.locator('#canadian-passage').inner_text()
+                page.get_by_role('button',name='Close passage').click()
+                page.locator('#canadian-order').select_option('short')
+                assert 'Legends of Vancouver' in page.locator('#canadian-books article').first.inner_text()
+                page.locator('#canadian-more').click()
+                assert page.locator('#canadian-books article').count() > 6
                 page.locator('#canadian-group').select_option('Nova Scotia')
                 assert page.locator('#canadian-books article').count() > 0
                 page.locator('#canadian-random').click()
