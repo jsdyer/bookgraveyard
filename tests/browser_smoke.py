@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -26,7 +27,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={'width': 1280, 'height': 1000})
                 errors, requests = [], []
                 fail = {'value': False}
@@ -38,7 +39,7 @@ def main():
                     if fail['value']:
                         route.fulfill(status=503, content_type='application/json', body='{}', headers={'Access-Control-Allow-Origin':'*'})
                     elif '/editions.json' in route.request.url:
-                        route.fulfill(json=seed['editions'][0]['data'], headers={'Access-Control-Allow-Origin':'*'})
+                        route.fulfill(json={**seed['editions'][0]['data'], 'size': 120}, headers={'Access-Control-Allow-Origin':'*'})
                     else:
                         payload = json.loads(json.dumps(seed['search']))
                         payload['docs'][0]['title'] = '<img src=x onerror=alert(1)> Test metadata'
@@ -92,6 +93,21 @@ def main():
                 page.locator('.edition-option input').nth(0).check()
                 page.locator('.edition-option input').nth(1).check()
                 assert page.locator('#comparison article').count() == 2
+                # Use a different work so pagination uses the mocked multi-page source.
+                page.locator('#results .book-card').filter(has_not_text=comparison_key).get_by_role('button', name='Compare editions', exact=True).first.click()
+                page.locator('.edition-option input').first.check()
+                other_key = page.locator('#work-source').get_attribute('href')
+                assert comparison_key not in other_key
+                fail['value'] = True
+                page.locator('#editions-next').click()
+                page.locator('#edition-retry').wait_for()
+                assert page.locator('#editions-next').is_enabled()
+                assert page.locator('#comparison article').count() == 1
+                assert other_key == page.locator('#work-source').get_attribute('href')
+                fail['value'] = False
+                page.locator('#edition-retry').click()
+                page.wait_for_function("document.querySelector('#editions-page').textContent==='Edition page 2'")
+                assert page.locator('#edition-retry').is_hidden()
                 page.locator('#close-editions').click()
                 page.locator('#hathi-type').select_option('oclc')
                 page.locator('#hathi-id').fill('424023')

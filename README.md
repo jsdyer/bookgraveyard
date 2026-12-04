@@ -11,6 +11,8 @@ The opening screen uses a small, dated real Open Library capture. **Search books
 Canadian reading shelves add Montgomery, Leacock, Haliburton and Cameron, with British Columbia and Nova Scotia subject shortcuts into the wider catalogue. Reading time divides a counted mirrored text by your chosen words-per-minute rate; it is an estimate, not an audiobook duration. Random passages are preserved, bounded samples of these public-domain-labelled texts, with source links and no invented printed page numbers. EPUB labels describe the specific Archive mirror; the Gutenberg formats link lets you check other editions. Save a separate Canadian reading list locally or export/import JSON; the existing general Open Library shelf is preserved.
 <!-- /coolcode:guide -->
 
+If an edition page fails to load, retry it or open the work directly at Open Library. A failed page change keeps the previous comparisons and navigation available. Exported search receipts preserve approximate totals and counts of omitted records when supplied.
+
 ## Sources and what the labels mean
 
 - [Open Library Search API](https://openlibrary.org/dev/docs/api/search): requested fields are explicit and each page is limited to 12 works by default. First-publication dates come from the catalogue. Unknown dates remain unknown. Search hits with missing or legacy non-work IDs are omitted and counted visibly; the provider's total still includes them, and the original search link exposes the complete source page.

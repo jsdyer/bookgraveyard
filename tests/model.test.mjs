@@ -15,3 +15,12 @@ test('CSV escapes quotes, newlines and spreadsheet formulas',()=>{const output=c
 test('retained example has real provenance, bounded records and at least one edition comparison',()=>{const data=JSON.parse(fs.readFileSync(new URL('../web/data/opening.json',import.meta.url)));assert(Number.isFinite(Date.parse(data.capturedAt)));assert(new URL(data.sourceURL).hostname==='openlibrary.org');assert(normalizeSearch(data.search).records.length>0);assert(data.search.docs.length<=config.pageSize);assert(data.editions.length<=1);for(const page of data.editions){assert(page.data.entries.length<=config.editionPageSize);assert(page.data.entries.map(normalizeEdition).filter(Boolean).length>=2);}});
 
 test('a receipt retains its original page size after defaults change',()=>{const receipt=makeReceipt([normalizeWork(book)],config.defaultSearch,3,999,'search','2026-11-23T00:00:00Z',24);assert.equal(validateReceipt(receipt).pageSize,24);assert.equal(validateReceipt(receipt).page,3);});
+test('source continuation preserves page size and page number',()=>{
+ const url=new URL(sourceSearch(config.defaultSearch,{pageSize:7},3));
+ assert.equal(url.searchParams.get('page'),'3');
+ assert.equal(url.searchParams.get('limit'),'7');
+});
+test('import preserves uncertainty and skipped records',()=>{
+ const receipt={...makeReceipt([book],config.defaultSearch,1,93),exact:false,ignoredCount:2};
+ assert.deepEqual(validateReceipt(JSON.parse(JSON.stringify(receipt))),receipt);
+});
