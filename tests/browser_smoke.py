@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,7 +58,13 @@ def main():
                 page.get_by_role('button',name='Next passage').click()
                 page.wait_for_url('**#book=legendsofvancouv03478gut&sample=2')
                 page.reload()
-                assert 'Sample 2 of' in page.locator('#canadian-passage').inner_text()
+                # Reload can finish before the Canadian shelf fetch resolves.
+                # Wait for the restored UI and verify the actual passage as well.
+                restored = page.locator('#canadian-passage')
+                expect(restored).to_contain_text('Sample 2 of')
+                books = json.loads((ROOT/'web/data/canadian.json').read_text())['books']
+                book = next(b for b in books if b['id'] == 'legendsofvancouv03478gut')
+                expect(restored.locator('blockquote')).to_have_text(book['passages'][1]['text'])
                 page.get_by_role('button',name='Close passage').click()
                 page.locator('#canadian-order').select_option('short')
                 assert 'Legends of Vancouver' in page.locator('#canadian-books article').first.inner_text()
