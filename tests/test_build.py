@@ -34,6 +34,14 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_outreach_preview(self):
+        build(self.root)
+        page = (self.root / "dist/index.html").read_text()
+        for name in ("title", "description", "url", "type"):
+            self.assertEqual(page.count(f'property="og:{name}"'), 1)
+        self.assertIn('property="og:title" content="Book Graveyard', page)
+        self.assertIn('property="og:url" content="https://coolcode.ca/bookgraveyard/"', page)
+
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [
             ("jsdyer", "coolcode-tool-template", False),
