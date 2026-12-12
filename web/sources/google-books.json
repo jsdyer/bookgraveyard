@@ -1,0 +1,17 @@
+{
+  "records": [
+    {
+      "isbn": "9780385490818",
+      "matched": true
+    },
+    {
+      "isbn": "9780553213133",
+      "matched": true
+    },
+    {
+      "isbn": "9780307743725",
+      "matched": true
+    }
+  ],
+  "checked_at": "2026-12-12T01:33:15+00:00"
+}
