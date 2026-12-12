@@ -30,13 +30,13 @@ jobs:
           node-version: '24'
       - name: Refresh Google Books ISBN check
         id: external
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[build-only]'))
         continue-on-error: true
         env:
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
         run: python3 scripts/google_books.py
       - name: Refresh Gutenberg poetry catalogue
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[build-only]'))
         continue-on-error: ${{ github.event_name == 'push' }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
@@ -84,7 +84,7 @@ jobs:
           retention-days: 7
       - name: Check source record for retention
         id: record
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[build-only]'))
         run: |
           if test -s web/sources/google-books.json && test -s web/sources/poetry.json; then echo 'saved=true' >> "$GITHUB_OUTPUT"; fi
       - name: Save verified public source record

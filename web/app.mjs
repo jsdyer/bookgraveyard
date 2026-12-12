@@ -1,10 +1,11 @@
+import {requestOpenLibrary} from './open-library.mjs';
 import {lookupHathi} from './hathi.mjs';
 import {ORIGIN,validateConfig,searchURL,sourceSearch,editionsURL,normalizeSearch,normalizeEdition,accessLabel,validateReceipt,makeReceipt,addToShelf,csv} from './model.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(text,href)=>{const a=el('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;};
 const button=(text,fn,cls='quiet')=>{const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;};
-let config,state=null,shelf=[],editionState=null,selected=[],lastRequest=0,blockedUntil=0,requestQueue=Promise.resolve(),editionSequence=0;
+let config,state=null,shelf=[],editionState=null,selected=[],requestQueue=Promise.resolve(),editionSequence=0;
 const cache=new Map();const shelfKey='coolcode:bookgraveyard:shelf';
 function message(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('error',error);}
 const date=v=>new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
@@ -14,15 +15,14 @@ async function fetchJSON(url){
   const hit=cache.get(url);if(hit && Date.now()-hit.time<config.cacheMinutes*60000)return hit;
   const run=async()=>{
     const cached=cache.get(url);if(cached && Date.now()-cached.time<config.cacheMinutes*60000)return cached;
-    if(Date.now()<blockedUntil)throw Error('Open Library asked us to slow down. Please wait a minute, then try again.');
-    await new Promise(r=>setTimeout(r,Math.max(0,lastRequest+config.requestGapMs-Date.now())));
-    lastRequest=Date.now();const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),config.timeoutMs);
-    try{const response=await fetch(url,{headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
-      if(response.status===429){blockedUntil=Date.now()+60000;throw Error('Open Library is rate limiting requests. Wait a minute before trying again.');}
+    try{const response=await requestOpenLibrary(config.requestGapMs,()=>fetch(url,{
+      headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(config.timeoutMs)
+    }));
       if(!response.ok)throw Error(`Open Library returned HTTP ${response.status}. You can continue on the source website.`);
       if(!(response.headers.get('content-type')||'').includes('json'))throw Error('The source returned a web page instead of catalogue data. Open the source website or try later.');
       const data=await response.json();const entry={data,time:Date.now(),capturedAt:new Date().toISOString()};cache.set(url,entry);if(cache.size>60)cache.delete(cache.keys().next().value);return entry;
-    }catch(error){if(error.name==='AbortError')throw Error('The catalogue request took too long. Try again later.');if(error instanceof TypeError)throw Error('The catalogue could not be reached. This can be a network or browser access problem. Open the search at Open Library, or import a saved receipt.');throw error;}finally{clearTimeout(timer);}
+    }catch(error){if(error.name==='AbortError'||error.name==='TimeoutError')throw Error('The catalogue request took too long. Try again later.');if(error instanceof TypeError)throw Error('The catalogue could not be reached. This can be a network or browser access problem. Open the search at Open Library, or import a saved receipt.');throw error;}
   };
   const pending=requestQueue.then(run,run);requestQueue=pending.catch(()=>{});return pending;
 }

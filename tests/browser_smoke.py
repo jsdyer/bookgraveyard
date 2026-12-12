@@ -186,6 +186,30 @@ def main():
                 expect(page.locator('#query')).to_have_value('Author')
                 assert page.input_value('#field')=='author'
                 assert page.url.endswith('#poet=Author')
+                # A shared ISBN link never queries a third party until submitted.
+                lookups=[]
+                def edition(route):
+                    lookups.append(route.request.url)
+                    route.fulfill(status=429 if len(lookups)>1 else 200,
+                                  headers={'Access-Control-Allow-Origin': '*'},
+                                  json={'isbn_13':['9780385490818'], 'title':'A test book'})
+
+                page.route('https://openlibrary.org/isbn/**',edition)
+                page.goto(f'http://127.0.0.1:{server.server_port}/bookgraveyard/google-books/?isbn=9780385490818')
+                expect(page.locator('#isbn-input')).to_have_value('9780385490818')
+                assert not lookups
+                page.locator('#isbn-form button').click()
+                expect(page.locator('#edition-title')).to_have_text('A test book')
+                page.locator('#isbn-form button').click()
+                expect(page.locator('#edition-title')).to_have_text('A test book')
+                assert len(lookups)==1
+                page.fill('#isbn-input','9780553213133')
+                page.locator('#isbn-form button').click()
+                expect(page.locator('#isbn-state')).to_contain_text('slow down')
+                page.locator('#isbn-form button').click()
+                expect(page.locator('#isbn-state')).to_contain_text('slow down')
+                assert len(lookups)==2
+                assert page.locator('#edition-links a').count()==2
                 assert not errors, errors
                 browser.close()
             print('Browser checks passed: retained data, arbitrary search, preserved errors, editions, shelf export/import and mobile')
