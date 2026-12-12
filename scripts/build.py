@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+from datetime import datetime, timezone
 from html import escape
 import google_books
 import json
@@ -52,6 +53,19 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        # Derive this small freshness probe from the exact file being published.
+        # Rebuilding a site must never advance the source's successful check time.
+        shelf = json.loads((stage / "sources/poetry.json").read_text(encoding="utf-8"))
+        checked = datetime.fromisoformat(shelf["checked"])
+        if checked.tzinfo is None or not shelf["books"]:
+            raise ValueError("Invalid Gutenberg catalogue capture")
+        probe = {
+            "checked_at": checked.astimezone(timezone.utc).isoformat(),
+            "records": len(shelf["books"]),
+        }
+        (stage / "sources/poetry-status.json").write_text(
+            json.dumps(probe) + "\n", encoding="utf-8"
+        )
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         view = stage / "google-books" / "index.html"

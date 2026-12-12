@@ -3,6 +3,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 10 3 * *'
   workflow_dispatch:
 concurrency:
   group: bookgraveyard-${{ github.ref }}
@@ -28,15 +30,20 @@ jobs:
           node-version: '24'
       - name: Refresh Google Books ISBN check
         id: external
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
         continue-on-error: true
         env:
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
         run: python3 scripts/google_books.py
-      - name: Update the poetry catalogue when due
+      - name: Refresh Gutenberg poetry catalogue
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        continue-on-error: true
-        run: python3 scripts/poetry_shelf.py --due
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            python3 scripts/poetry_shelf.py --due
+          else
+            python3 scripts/poetry_shelf.py
+          fi
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder

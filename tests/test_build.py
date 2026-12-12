@@ -35,6 +35,15 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_probe_uses_retained_check_date_instead_of_build_date(self):
+        shelf = self.root / 'web/sources/poetry.json'
+        data = json.loads(shelf.read_text())
+        data['checked'] = '2025-06-01T03:30:00+03:00'
+        shelf.write_text(json.dumps(data))
+        build(self.root)
+        probe = json.loads((self.root/'dist/sources/poetry-status.json').read_text())
+        self.assertEqual(probe, {'checked_at': '2025-06-01T00:30:00+00:00', 'records': len(data['books'])})
+
     def test_outreach_preview(self):
         build(self.root)
         page = (self.root / "dist/index.html").read_text()

@@ -17,3 +17,36 @@ class ShelfTest(unittest.TestCase):
         for source in (self.header,self.header+self.row+self.row):
             with self.assertRaises(ValueError):
                 catalogue(io.StringIO(source))
+
+
+class RefreshTest(unittest.TestCase):
+    def test_ordinary_publication_and_monthly_refresh(self):
+        import gzip
+        import json
+        import tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        from unittest.mock import patch
+        from scripts import poetry_shelf
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'poetry.json'
+            data = {'checked': datetime.now(timezone.utc).isoformat(), 'books': [[1]], 'poems': ['example']}
+            target.write_text(json.dumps(data))
+            original = target.read_bytes()
+            payload = gzip.compress((ShelfTest.header + ShelfTest.row).encode())
+            with patch.object(poetry_shelf, 'TARGET', target), patch.object(poetry_shelf, 'download', return_value=payload) as get:
+                with patch('sys.argv', ['poetry_shelf.py', '--due']):
+                    poetry_shelf.main()
+                get.assert_not_called()
+                self.assertEqual(original, target.read_bytes())
+                with patch('sys.argv', ['poetry_shelf.py']):
+                    poetry_shelf.main()
+                get.assert_called_once_with(poetry_shelf.URL)
+                current = json.loads(target.read_text())
+                self.assertEqual(current['books'][0][0], 101)
+                self.assertEqual(current['poems'], ['example'])
+                for bad in (b'bad gzip', gzip.compress(ShelfTest.header.encode())):
+                    get.return_value = bad
+                    with patch('sys.argv', ['poetry_shelf.py']), self.assertRaises((ValueError, OSError)):
+                        poetry_shelf.main()
+                    self.assertEqual(json.loads(target.read_text()), current)
