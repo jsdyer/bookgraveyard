@@ -66,7 +66,7 @@ def render(site):
     for isbn, title in EDITIONS.items():
         result = {True: "Exact ISBN found", False: "No exact ISBN in the first five results"}.get(matched.get(isbn), "Awaiting check")
         items.append(f'<li><a href="https://books.google.com/books?vid=ISBN{isbn}">{escape(title)}</a>'
-                     f'<br>ISBN {isbn} · {result}</li>')
+                     f'<br>ISBN {isbn} · {result} · <a href="?isbn={isbn}">Compare this edition</a></li>')
     return intro + "<ul>" + "".join(items) + "</ul>"
 
 
