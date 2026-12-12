@@ -17,6 +17,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Selected Gutenberg texts mirrored by Internet Archive supply reading samples alongside live Open Library and HathiTrust lookups."
+    "detail": "Selected Gutenberg texts mirrored by Internet Archive supply reading samples alongside live Open Library and HathiTrust lookups. Google Books checks selected editions by exact ISBN."
   }
 }
