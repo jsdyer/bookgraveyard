@@ -54,7 +54,10 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
-        page = page.replace("<!-- google-books -->", google_books.render(stage))
+        view = stage / "google-books" / "index.html"
+        if view.is_file():
+            content = view.read_text(encoding="utf-8")
+            view.write_text(content.replace("<!-- google-books -->", google_books.render(stage)), encoding="utf-8")
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
             placeholder = "{{" + token + "}}"
             if placeholder not in page:

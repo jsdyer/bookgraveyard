@@ -9,10 +9,12 @@ The opening screen uses a small, dated real Open Library capture. **Search books
 
 **Expand or customize:** edit `web/config.json` to change `defaultSearch`, add any number of `presets`, or change page sizes and timeouts. Each query has `query`, `field` (`all`, `title`, `author`, `subject`), `from`, `to`, `access` (`any`, `public`, `borrowable`, `no_ebook`) and `sort` (`relevance`, `old`, `new`). Visitors can type searches beyond these presets. After changing the opening search, run `python3 scripts/refresh_data.py` once; review `web/data/opening.json`, then run the normal checks and commit to `main`. The Pages workflow builds and publishes the change. Open Library search uses public access. Open Library asks the owner to register the application/use case using the form linked in its API documentation.
 Try E. Pauline Johnson’s Legends of Vancouver or Nellie McClung’s Sowing Seeds in Danny. Sort by estimated reading time, open a sample from a particular book, then step between passages and share the link. Shelf labels describe a subject or author connection. Reading time divides a counted mirrored text by your chosen words-per-minute rate; it is an estimate, not an audiobook duration. Random passages are preserved, bounded samples of these public-domain-labelled texts, with source links and no invented printed page numbers. EPUB labels describe the specific Archive mirror; the Gutenberg formats link lets you check other editions. Save a separate Canadian reading list locally or export/import JSON; the existing general Open Library shelf is preserved.
-Compare an edition's ISBN at Google Books, or open the three ISBN checks below the reading shelf.
+Compare an edition's ISBN at Google Books, or open the three ISBN checks in the ISBN cross-check view.
 <!-- /coolcode:guide -->
 
 ## Google Books edition checks
+
+Open [ISBN cross-check](https://coolcode.ca/bookgraveyard/google-books/) in the navigation above the main tool.
 
 The [Google Books Volumes API](https://developers.google.com/books/docs/v1/using) checks three curated Canadian editions at publication. GitHub Actions reads the `GOOGLE_BOOKS_API_KEY` secret. Run `python scripts/google_books.py` with that variable to refresh. An exact match requires the supplied ISBN-13 among a returned volume's identifiers, searching the first five matches. The public file `web/sources/google-books.json` keeps the ISBN, match outcome and check time. Book Graveyard supplies its own edition labels and links to Google Books for the record and any preview.
 

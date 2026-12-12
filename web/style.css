@@ -3,3 +3,12 @@
 #canadian-section{margin:2rem 0}#canadian-passage blockquote{font-size:1.15rem;line-height:1.8;margin:1rem 0;padding:1.5rem;border-left:4px solid var(--accent,#9c4b2d)}#canadian-books{margin-top:1.5rem}#canadian-section input[type=checkbox]{width:auto}#canadian-import{max-width:240px}#canadian-section .book-card p{overflow-wrap:anywhere}
 
 #hathi-section{margin:2rem auto;padding:2rem max(4vw,1rem);max-width:1440px;border-top:1px solid #a8b5ae}.hathi-form{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}.hathi-form label{display:flex;flex-direction:column;min-width:180px;flex:1}.hathi-form input,.hathi-form select{padding:.7rem;max-width:100%;font:inherit}.hathi-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem;margin-top:1rem}.hathi-results article{padding:1rem;border:1px solid #a8b5ae;overflow-wrap:anywhere}
+
+.tool-views { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; align-items:center; justify-content:flex-start; min-height:0; width:min(100% - 2rem, 72rem); margin:.45rem auto 1rem; padding:.25rem 0; }
+.tool-views a { display:inline-block; color:inherit; background:transparent; font:inherit; font-weight:600; text-decoration:none; padding:.5rem .1rem; border-bottom:2px solid transparent; }
+.tool-views a[aria-current="page"], .tool-views a:hover { border-bottom-color:currentColor; }
+.tool-views a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.source-view { box-sizing:border-box; width:min(100% - 2.5rem, 60rem); margin:2rem auto 4rem; padding:0; }
+.source-view h1 { font-size:clamp(1.85rem,5vw,3.5rem); line-height:1.08; overflow-wrap:anywhere; }
+.source-view li { margin-block:.9rem; overflow-wrap:anywhere; }
+.source-view th,.source-view td { padding:.45rem .8rem .45rem 0; text-align:left; }
