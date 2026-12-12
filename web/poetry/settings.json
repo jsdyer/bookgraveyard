@@ -1,0 +1,18 @@
+{
+  "examples": [
+    ["title", "Moon"],
+    ["author", "Emily Dickinson"],
+    ["lines", "Autumn"],
+    ["author", "William Shakespeare"]
+  ],
+  "books": ["Canadian poetry", "Johnson Pauline", "French poetry", "Nonsense", "Japanese"],
+  "opening": [
+    ["Percy Bysshe Shelley", "Ozymandias"],
+    ["John Keats", "Ode to a Nightingale"],
+    ["Charlotte Smith", "Sonnet XLIV: Press'd by the Moon"],
+    ["John Keats", "To Autumn"]
+  ],
+  "pageSize": 8,
+  "timeoutMs": 22000,
+  "refreshDays": 7
+}

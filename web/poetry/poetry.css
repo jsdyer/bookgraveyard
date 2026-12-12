@@ -1,0 +1,56 @@
+[hidden]{display:none!important}
+.source-view{width:min(calc(100% - 2rem),68rem);line-height:1.55;overflow-wrap:anywhere}
+.source-view h1{letter-spacing:-.04em;margin:0 0 1.2rem}
+.source-view h2,dialog h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.1;margin:.4rem 0}
+.source-view h3{margin:0 0 .35rem;font-size:1.27rem;line-height:1.22}
+.source-view p{margin:.65rem 0}
+.source-view :is(input,select){font-size:1rem}
+.source-view button{padding:.55rem .85rem;font-size:.92rem}
+.source-view button.primary{justify-content:center;align-items:center}
+.source-view .plain{border:0;text-decoration:underline;text-underline-offset:.2rem;padding:.35rem 0;background:transparent;font-weight:550}
+.source-view .plain:hover,.source-view a:hover{color:#943517}
+.source-view .switch,.jump,.sort{display:flex;gap:.45rem 1rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+.source-view .switch{gap:0;border-bottom:1px solid #9da393}
+.source-view .switch button{min-height:42px;border:0;background:transparent}
+.source-view .switch [aria-pressed=true]{background:var(--green);color:white}
+.jump{font-size:.92rem}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+#pair,.poem,.panel,#book-status,#message{scroll-margin-top:5rem}
+#pair:focus,.poem:focus,#message:focus,#book-status:focus{outline-offset:4px;outline:2px solid var(--green)}
+.poem{background:var(--cream);border-top:5px solid var(--tone);padding:1.2rem 1.4rem .65rem;--tone:#155746;min-width:0;box-shadow:1px 2px 5px #40340a18}
+.poem:nth-child(2){--tone:#983c22}
+.poem .badge{float:right;border-radius:50%;background:var(--tone);color:white;width:2.1rem;line-height:2.1rem;text-align:center;font-weight:bold;margin-left:.5rem}
+.poem .numbers,.poem label{font-variant-numeric:tabular-nums}
+.poem .numbers{font-weight:650;color:var(--tone);font-size:.95rem}
+.poem input{padding:0;margin-top:.2rem;accent-color:var(--tone);height:1.6rem;cursor:pointer}
+.poem blockquote{font:italic 1.25rem/1.4 Georgia,serif;margin:.35rem 0 .9rem;min-height:2.9em}
+.poem .bars{display:grid;grid-template-columns:repeat(16,1fr);align-items:end;gap:3px;height:5rem;border-bottom:1px solid var(--tone);margin:1rem 0 .25rem}
+.poem .bar{background:var(--tone);opacity:.5;cursor:pointer;border-radius:2px 2px 0 0}
+.poem .bar:is(.active,:hover){opacity:1}
+.note,#comparison-note{font-size:.9rem;color:#4a594b}
+.panel{padding:1.35rem 1.5rem;background:#e5e8dd;border:1px solid var(--line);margin-top:1.6rem}
+#search,.controls{display:grid;grid-template-columns:1fr 2fr auto;gap:.85rem;align-items:end;margin:1.15rem 0 .7rem}
+.controls{grid-template-columns:2fr 1fr auto}
+#search button,.controls button{min-height:49px}
+.sort{justify-content:space-between}
+.sort label{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.sort select{width:auto;margin:0}
+.row{display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:1rem 0;border-top:1px solid #abb4a0}
+.row>div:first-child{min-width:0}
+.row>.jump,.row>a{flex-shrink:0;margin:0;gap:.5rem}
+.row details{padding:.4rem 0}
+.row summary{cursor:pointer}
+#method{border-top:1px solid var(--line);padding-top:1.1rem;margin-top:2rem;font-size:.92rem}
+dialog{background:var(--cream);color:var(--ink);border:0;padding:1.5rem;width:min(42rem,94vw);max-height:82vh;overflow-wrap:anywhere}
+dialog::backdrop{background:#122d25c0}
+dialog form{display:flex;justify-content:flex-end;position:sticky;top:0}
+#verse{white-space:pre-wrap;font:1.18rem/1.55 Georgia,serif}
+@media(max-width:740px){
+  #pair,#search,.controls{grid-template-columns:1fr}
+  .row{flex-direction:column;align-items:flex-start}
+  .panel,.poem{padding:1rem}
+  .source-view .switch button{padding:.6rem .5rem;font-size:.85rem}
+  .source-view{margin-top:1rem}
+  .source-view .sort label{gap:.25rem}
+  .poem blockquote{min-height:0}
+}

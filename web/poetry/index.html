@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare poems and find poetry books · Book Graveyard · CoolCode</title>
+<meta name="description" content="Trace two poems line by line, find a remembered phrase in PoetryDB or explore poetry books by language in Project Gutenberg.">
+<link rel="canonical" href="https://coolcode.ca/bookgraveyard/poetry/">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="./poetry.css">
+<script defer src="/assets/tool-layout.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body data-tool-id="bookgraveyard">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav aria-label="Page"><a href="../#shelf-section">Your shelf</a><a href="#method">Sources &amp; method</a></nav></header>
+<nav class="tool-views" aria-label="Tool views"><a href="../">Reading desk</a><a href="./" aria-current="page">Poetry</a><a href="../google-books/">ISBN cross-check</a></nav>
+<main id="main" class="source-view">
+<p class="eyebrow">Book Graveyard · Poetry</p>
+<h1>Read between the lines</h1>
+<p id="loading" role="status">Opening the poetry shelf…</p>
+<div id="shelves" hidden>
+<div class="switch" aria-label="Poetry views" role="group"><button id="poems-tab" aria-controls="poems">Compare poems</button><button id="books-tab" aria-controls="books">Poetry books</button></div>
+<section id="poems" aria-label="Compare two poems">
+<p>Move a slider to read each line and see its word count. Search by poet, title or a line you remember.</p>
+<div class="jump"><a href="#find">Find a poem ↓</a><button class="plain" id="shuffle">Shuffle saved poems</button><button class="plain" id="reset">Original pair</button></div>
+<div id="pair" tabindex="-1"></div>
+<p id="comparison-note" aria-live="polite"></p>
+<div class="panel" id="find">
+<h2>Find a poem</h2>
+<form id="search">
+<label>Look in<select id="field"><option value="title">Title</option><option value="author">Poet</option><option value="lines">Lines of a poem</option></select></label>
+<label>Search words<input type="search" id="words" maxlength="180" required placeholder="Try moon"></label>
+<button class="primary">Search PoetryDB</button>
+</form>
+<div id="examples" class="jump"></div>
+<p class="note">Search sends these words to PoetryDB. Choosing A or B from live results requests that title. Saved poems open locally. Avoid private text.</p>
+<div class="sort"><label>Sort results<select id="order"><option value="search">Original order</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></label><a href="#pair">Back to comparison ↑</a></div>
+<p id="message" role="status"></p><div id="results"></div><div id="pages" class="jump"></div>
+</div>
+</section>
+<section id="books" aria-label="Poetry books" hidden>
+<p id="book-note"></p>
+<div class="panel">
+<h2>Find poetry collections</h2>
+<div class="controls">
+<label>Title, contributor or subject<input type="search" id="query" maxlength="250" placeholder="Try Canadian poetry"></label>
+<label>Language<select id="language"><option value="">All languages</option></select></label>
+<button id="clear">Clear</button>
+</div>
+<div id="examples-books" class="jump"></div>
+<p class="note">Search stays on this device. A match can be a translation, an anthology or a book about poetry. Check the contributor roles and local rights before reading.</p>
+<p id="book-status" role="status"></p><div id="titles"></div><div id="book-pages" class="jump"></div>
+</div>
+</section>
+</div>
+<section id="method">
+<h2>How to read this</h2>
+<p>Each bar counts the words on one line. The two charts share a scale. Blanks separate groups and do not count as lines. Section numbers count if printed on their own line. Apostrophes and hyphens within a word stay together. These counts describe one edition and can differ from a printed version.</p>
+<p>Poetry data from <a href="https://poetrydb.org/">PoetryDB</a>, curated by The Combed Thunderclap, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. CoolCode adds the charts and word counts. Only some poets and editions are represented.</p>
+<p>The book shelf includes text records with “poetry” in a subject or shelf in <a href="https://www.gutenberg.org/ebooks/offline_catalogs.html">Project Gutenberg’s metadata catalogue</a>. Suggestions match name words, which can also occur in other fields. The book may contain a different selection of poems.</p>
+<p><a href="../">Canadian reading desk</a> · <a href="https://github.com/jsdyer/bookgraveyard">Source code</a> · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
+</section>
+</main>
+<dialog id="reader"><form method="dialog"><button>Close</button></form><h2 id="poem-title"></h2><p id="byline"></p><div id="verse"></div><p><a id="source">PoetryDB record</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></dialog>
+</body>
+</html>

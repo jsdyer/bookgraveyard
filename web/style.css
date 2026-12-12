@@ -12,3 +12,7 @@
 .source-view h1 { font-size:clamp(1.85rem,5vw,3.5rem); line-height:1.08; overflow-wrap:anywhere; }
 .source-view li { margin-block:.9rem; overflow-wrap:anywhere; }
 .source-view th,.source-view td { padding:.45rem .8rem .45rem 0; text-align:left; }
+@media (max-width: 460px) {
+  header { gap: .35rem .8rem; flex-wrap:wrap; height:auto; padding-block:.75rem; }
+  header nav { flex-wrap:wrap; gap:.6rem; }
+}

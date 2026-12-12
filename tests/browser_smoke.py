@@ -142,6 +142,50 @@ def main():
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 assert page.locator('.hero h1 em').evaluate('e=>e.getBoundingClientRect().right <= window.innerWidth - 16')
                 page.screenshot(path=str(screenshots/'mobile.png'), full_page=True)
+                # Poetry loads its saved examples locally, including the book shelf.
+                sample = json.loads((ROOT/'web/sources/poetry.json').read_text())
+                hits = []
+                def poems(route):
+                    hits.append(route.request.url)
+                    if '/lines/no-result/' in hits[-1]:
+                        route.fulfill(json={'status': 404}, headers={'Access-Control-Allow-Origin':'*'})
+                    elif '/lines/' in hits[-1]:
+                        route.fulfill(json=[{'author':'Author', 'title':'A <img src=x>', 'linecount':2}], headers={'Access-Control-Allow-Origin':'*'})
+                    else:
+                        route.fulfill(json=[{'author':'Author','title':'A <img src=x>','lines':['First','Snow at dusk']}], headers={'Access-Control-Allow-Origin':'*'})
+                page.route('https://poetrydb.org/**', poems)
+                page.locator('.tool-views a[href="./poetry/"]').click()
+                page.locator('#pair article').first.wait_for()
+                assert page.locator('#pair article').count() == 2
+                assert not hits
+                page.locator('#pair article input').first.press('ArrowRight')
+                assert 'Line 2 of ' in page.locator('#pair article').first.inner_text()
+                page.locator('#pair article button').first.click()
+                assert page.inner_text('#poem-title') == sample['poems'][0]['title']
+                page.keyboard.press('Escape')
+                page.click('#books-tab')
+                page.fill('#query','Johnson Pauline')
+                page.select_option('#language','en')
+                assert 'Flint and Feather' in page.inner_text('#titles')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert not hits
+                page.click('#poems-tab')
+                page.select_option('#field','lines')
+                page.fill('#words','snow')
+                page.click('#search button')
+                expect(page.locator('#results')).to_contain_text('A <img src=x>')
+                assert not page.locator('#results h3 img').count()
+                page.locator('#results article button').first.click()
+                expect(page.locator('#pair article blockquote').first).to_have_text('Snow at dusk')
+                assert len(hits)==2
+                page.fill('#words','no-result')
+                page.click('#search button')
+                expect(page.locator('#message')).to_contain_text('0 results')
+                assert 'Snow at dusk' in page.inner_text('#pair')
+                page.locator('#pair a').first.click()
+                expect(page.locator('#query')).to_have_value('Author')
+                assert page.input_value('#field')=='author'
+                assert page.url.endswith('#poet=Author')
                 assert not errors, errors
                 browser.close()
             print('Browser checks passed: retained data, arbitrary search, preserved errors, editions, shelf export/import and mobile')

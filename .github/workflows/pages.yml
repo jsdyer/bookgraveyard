@@ -33,6 +33,10 @@ jobs:
         env:
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
         run: python3 scripts/google_books.py
+      - name: Update the poetry catalogue when due
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python3 scripts/poetry_shelf.py --due
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -73,15 +77,17 @@ jobs:
           retention-days: 7
       - name: Check source record for retention
         id: record
-        if: github.ref == 'refs/heads/main' && steps.external.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          if test -s web/sources/google-books.json; then echo 'saved=true' >> "$GITHUB_OUTPUT"; fi
+          if test -s web/sources/google-books.json && test -s web/sources/poetry.json; then echo 'saved=true' >> "$GITHUB_OUTPUT"; fi
       - name: Save verified public source record
-        if: github.ref == 'refs/heads/main' && steps.external.outcome == 'success' && hashFiles('web/sources/google-books.json') != ''
+        if: github.ref == 'refs/heads/main' && steps.record.outputs.saved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: public-source-record
-          path: web/sources/google-books.json
+          path: |
+            web/sources/google-books.json
+            web/sources/poetry.json
           retention-days: 1
       - name: Package Pages site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.identity.outputs.publish == 'true'
@@ -106,11 +112,12 @@ jobs:
         run: |
           mkdir -p web/sources
           cp public-record/google-books.json web/sources/google-books.json
-          git add -- web/sources/google-books.json
+          cp public-record/poetry.json web/sources/poetry.json
+          git add -- web/sources/google-books.json web/sources/poetry.json
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Refresh Google Books ISBN check'
+            git commit -m 'Retain checked book and poetry records'
             git push origin HEAD:main
           fi
   deploy:

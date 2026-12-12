@@ -1,14 +1,17 @@
 {
   "id": "bookgraveyard",
   "title": "Book Graveyard",
-  "description": "Read and share passages from Canadian classics, sort by reading time and compare editions in the wider catalogue.",
+  "description": "Read passages from Canadian classics, compare two poems line by line and trace editions across catalogues.",
   "category": "media",
   "tags": [
     "books",
     "archives",
     "editions",
     "literature",
-    "technology history"
+    "technology history",
+    "poetry",
+    "PoetryDB",
+    "Project Gutenberg"
   ],
   "icon": "library-big",
   "url": "/bookgraveyard/",
@@ -17,6 +20,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Selected Gutenberg texts mirrored by Internet Archive supply reading samples alongside live Open Library and HathiTrust lookups. Google Books checks selected editions by exact ISBN."
+    "detail": "Search PoetryDB, Open Library and HathiTrust live. Browse saved Canadian passages and Project Gutenberg poetry records. Google Books checks selected ISBNs."
   }
 }
