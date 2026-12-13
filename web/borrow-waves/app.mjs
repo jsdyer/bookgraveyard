@@ -8,7 +8,7 @@ const num=n=>n==null?'—':n.toLocaleString('en-CA');
 const signed=n=>(n>0?'+':'')+num(n);
 const today=new Date().toISOString().slice(0,7);
 const valid=m=>Number.isInteger(index(m)) && m>=first && m<=today;
-const buttons=new URLSearchParams(location.hash.slice(1));
+let buttons=new URLSearchParams();
 let settings,saved,book,found,mode=false,data,busy=false;
 const span=()=>Number($('span').value);
 const month=()=>$('marker').value;
@@ -213,6 +213,28 @@ async function share() {
   }
 }
 
+// Following a shared link while already on this page only changes the fragment.
+function restore() {
+  buttons=new URLSearchParams(location.hash.slice(1));
+  $('choose').hidden=true;
+  $('custom').value='';
+  toggle(false);
+  const chosen=saved.books.find(b=>b.id===buttons.get('book'))||saved.books[0];
+  const m=buttons.get('month');
+  $('span').value=['3','6','12','24'].includes(buttons.get('span'))?buttons.get('span'):'12';
+  $('loading').hidden=true;$('explorer').hidden=false;
+  mode=buttons.get('extent')==='all'&&!buttons.has('q');
+  if(buttons.has('q')){
+    $('words').value=buttons.get('q').slice(0,110);
+    $('surname').value=(buttons.get('author')||'').slice(0,70);
+    if(valid(m))$('custom').value=m;
+    toggle(true);
+    $('result').textContent='Press Search Seattle to check these words. The chart below still shows an example.';
+  }
+  show(chosen,valid(m)&&!buttons.has('q')?m:chosen.month,buttons.has('q')?'':buttons.get('format'));
+  rank();
+}
+
 async function start() {
   [settings,saved]=await Promise.all(['./settings.json','../sources/borrow-waves.json'].map(async path=>{
     const response=await fetch(path);
@@ -244,20 +266,10 @@ async function start() {
     a.download='seattle-'+(book.id||'selection')+'-'+month()+'.csv';
     a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  const chosen=saved.books.find(b=>b.id===buttons.get('book'))||saved.books[0];
-  const m=buttons.get('month');
-  if(['3','6','12','24'].includes(buttons.get('span'))) $('span').value=buttons.get('span');
-  $('loading').hidden=true;$('explorer').hidden=false;
-  mode=buttons.get('extent')==='all'&&!buttons.has('q');
-  if(buttons.has('q')){
-    $('words').value=buttons.get('q').slice(0,110);
-    $('surname').value=(buttons.get('author')||'').slice(0,70);
-    if(valid(m))$('custom').value=m;
-    toggle(true);
-    $('result').textContent='Press Search Seattle to check these words. The chart below still shows an example.';
-  }
-  show(chosen,valid(m)&&!buttons.has('q')?m:chosen.month,buttons.has('q')?'':buttons.get('format'));
-  rank();
+  restore();
+  window.addEventListener('hashchange',()=>{
+    if(/^#(?:q|book|month|span|format|extent|author)=/.test(location.hash)) restore();
+  });
   let width=0;
   new ResizeObserver(([e])=>{if(e.contentRect.width!==width){width=e.contentRect.width;draw();}}).observe($('chart'));
 }
