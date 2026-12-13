@@ -1,0 +1,16 @@
+{
+  "rowLimit": 15000,
+  "timeoutSeconds": 65,
+  "examples": [
+    {"id":"pi","title":"Life of Pi","author":"Yann Martel","surname":"Martel","month":"2012-11","release":"Film","source":"https://www.20thcenturystudios.com/movies/life-of-pi"},
+    {"id":"station","title":"Station Eleven","author":"Emily St. John Mandel","surname":"Mandel","month":"2021-12","release":"HBO Max series","source":"https://press.wbd.com/us/media-release/hbo-max/hbo-max-releases-teaser-and-first-look-images-max-original-limited-series-station"},
+    {"id":"room","title":"Room","author":"Emma Donoghue","surname":"Donoghue","month":"2015-10","release":"Film, limited opening","source":"https://a24films.com/films/room"},
+    {"id":"handmaid","title":"The Handmaid's Tale","author":"Margaret Atwood","surname":"Atwood","month":"2017-04","release":"Hulu series","exclude":["graphic novel","renée nault"],"source":"https://mediacommons.org/imr/node/3961"},
+    {"id":"women","title":"Women Talking","author":"Miriam Toews","surname":"Toews","month":"2022-12","release":"Film, limited opening","source":"https://www.the-numbers.com/movie/Women-Talking-%282022%29"},
+    {"id":"breadwinner","title":"The Breadwinner","author":"Deborah Ellis","surname":"Ellis","month":"2017-11","release":"Film, limited opening","exclude":["graphic novel","trilogy"],"source":"https://www.the-numbers.com/movie/Breadwinner-The"},
+    {"id":"gone","title":"Gone Girl","author":"Gillian Flynn","surname":"Flynn","month":"2014-10","release":"Film","source":"https://www.20thcenturystudios.com/movies/gone-girl"},
+    {"id":"martian","title":"The Martian","author":"Andy Weir","surname":"Weir","month":"2015-10","release":"Film","source":"https://www.20thcenturystudios.com/movies/the-martian"},
+    {"id":"hunger","title":"The Hunger Games","author":"Suzanne Collins","surname":"Collins","month":"2012-03","release":"Film","source":"https://www.the-numbers.com/movie/Hunger-Games-The-%282012%29"},
+    {"id":"crawdads","title":"Where the Crawdads Sing","author":"Delia Owens","surname":"Owens","month":"2022-07","release":"Film","source":"https://www.the-numbers.com/box-office-chart/daily/2022/07/15"}
+  ]
+}

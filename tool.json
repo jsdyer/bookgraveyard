@@ -1,7 +1,7 @@
 {
   "id": "bookgraveyard",
   "title": "Book Graveyard",
-  "description": "Read passages from Canadian classics, compare two poems line by line and trace editions across catalogues.",
+  "description": "Read Canadian classics, compare poems and editions, and see how Seattle book borrowing changed around film and TV releases.",
   "category": "media",
   "tags": [
     "books",
@@ -11,7 +11,11 @@
     "technology history",
     "poetry",
     "PoetryDB",
-    "Project Gutenberg"
+    "Project Gutenberg",
+    "Borrow Waves",
+    "library checkouts",
+    "film adaptations",
+    "Seattle"
   ],
   "icon": "library-big",
   "url": "/bookgraveyard/",
@@ -20,6 +24,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Search PoetryDB, Open Library and HathiTrust live. Browse saved Canadian passages and Project Gutenberg poetry records. Google Books checks selected ISBNs."
+    "detail": "Search Seattle Public Library checkouts live or use monthly examples. Compare PoetryDB, Open Library, HathiTrust, Google Books and saved Canadian and Gutenberg texts."
   }
 }

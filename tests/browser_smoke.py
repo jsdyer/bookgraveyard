@@ -210,9 +210,56 @@ def main():
                 expect(page.locator('#isbn-state')).to_contain_text('slow down')
                 assert len(lookups)==2
                 assert page.locator('#edition-links a').count()==2
+                # Borrow Waves uses a local capture until the visitor submits a Seattle query.
+                seattle=[]
+                def checkouts(route):
+                    seattle.append(route.request.url)
+                    if len(seattle)>1:
+                        route.fulfill(status=429,headers={'Access-Control-Allow-Origin':'*'})
+                        return
+                    row=dict(title='Another work <b>text</b>',creator='Another author',checkoutyear='2018',
+                             checkoutmonth='5',materialtype='BOOK',usageclass='Physical',checkouts='12')
+                    route.fulfill(json=[row,dict(row,creator='Different author',checkouts='4')],
+                                  headers={'Access-Control-Allow-Origin':'*'})
+                page.route('https://data.seattle.gov/**',checkouts)
+                page.locator('.tool-views a[href="../borrow-waves/"]').click()
+                page.wait_for_selector('#chart svg')
+                assert not seattle
+                expect(page.locator('#title')).to_have_text('Life of Pi')
+                assert page.locator('#data tr').count()==25
+                page.locator('#scrub').press('ArrowRight')
+                assert 'Dec 2012' in page.inner_text('#reading')
+                page.select_option('#books','station')
+                page.select_option('#format','BOOK')
+                page.select_option('#span','6')
+                assert page.locator('#data tr').count()==13
+                page.click('#extent')
+                assert page.locator('#data tr').count()>13
+                page.click('#table-view summary')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.screenshot(path=str(screenshots/'borrow-mobile.png'))
+                page.set_viewport_size({'width':1280,'height':920})
+                page.locator('#ranks button').first.click()
+                assert page.input_value('#format')==''
+                assert not seattle
+                page.screenshot(path=str(screenshots/'borrow-compare.png'))
+                page.goto(f'http://127.0.0.1:{server.server_port}/bookgraveyard/borrow-waves/#q=Another+work&month=2018-05')
+                expect(page.locator('#words')).to_have_value('Another work')
+                assert not seattle
+                page.click('#find')
+                expect(page.locator('#choices label')).to_have_count(2)
+                assert not page.locator('#choices b').count()
+                page.locator('#choices input').first.check()
+                page.click('#apply')
+                expect(page.locator('#during')).to_have_text('12')
+                expect(page.locator('#before')).to_have_text('—')
+                page.click('#toggle')
+                page.click('#find')
+                expect(page.locator('#result')).to_contain_text('slow down')
+                expect(page.locator('#during')).to_have_text('12')
                 assert not errors, errors
                 browser.close()
-            print('Browser checks passed: retained data, arbitrary search, preserved errors, editions, shelf export/import and mobile')
+            print('Browser checks passed: retained data, arbitrary search, preserved errors, editions, shelf export/import, borrowing comparisons and mobile')
         finally:
             server.shutdown()
 

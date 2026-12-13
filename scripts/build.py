@@ -66,6 +66,14 @@ def build(root=ROOT):
         (stage / "sources/poetry-status.json").write_text(
             json.dumps(probe) + "\n", encoding="utf-8"
         )
+        waves = json.loads((stage / "sources/borrow-waves.json").read_text(encoding="utf-8"))
+        as_of = datetime.fromisoformat(waves["checked_at"])
+        if as_of.tzinfo is None or not waves["books"] or any(not b["groups"] for b in waves["books"]):
+            raise ValueError("Invalid Seattle Public Library capture")
+        (stage / "sources/borrow-waves-status.json").write_text(
+            json.dumps({"checked_at": as_of.astimezone(timezone.utc).isoformat(), "records": len(waves["books"])}) + "\n",
+            encoding="utf-8",
+        )
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         view = stage / "google-books" / "index.html"

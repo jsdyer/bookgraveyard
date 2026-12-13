@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrow Waves · Books before and after a screen release · Book Graveyard · CoolCode</title>
+<meta name="description" content="Explore Seattle Public Library book checkouts around film and TV releases. Start with Canadian writers or search for another title and set a month.">
+<link rel="canonical" href="https://coolcode.ca/bookgraveyard/borrow-waves/">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="./waves.css">
+<script defer src="/assets/tool-layout.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body data-tool-id="bookgraveyard">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav aria-label="Page"><a href="../#shelf-section">Your shelf</a><a href="#method">Sources &amp; method</a></nav></header>
+<nav class="tool-views" aria-label="Tool views"><a href="../">Reading desk</a><a href="./" aria-current="page">Borrow Waves</a><a href="../poetry/">Poetry</a><a href="../google-books/">ISBN cross-check</a></nav>
+<main id="main" class="source-view waves">
+<div class="intro-row">
+  <div><p class="eyebrow">Book Graveyard · From page to screen</p>
+  <h1>Borrow <em>Waves</em></h1></div>
+  <p>Did borrowing change when the book reached the screen? Explore Canadian authors at Seattle Public Library.</p>
+</div>
+<p id="loading" role="status">Opening the saved checkout histories…</p>
+<noscript>Turn on JavaScript to explore the histories.</noscript>
+<div id="explorer" hidden>
+  <div id="book-bar">
+    <label>Saved titles and adaptations<select id="books"></select></label>
+    <button id="toggle" aria-expanded="false" aria-controls="finder">Find another title</button>
+  </div>
+  <section id="finder" hidden aria-label="Live title search">
+    <form id="search-form">
+      <label>Words from the title<input type="search" id="words" required maxlength="110" placeholder="Anne of Green Gables"></label>
+      <label>Author surname (optional)<input type="search" id="surname" maxlength="70" placeholder="Montgomery"></label>
+      <button class="primary" id="find">Search Seattle</button>
+    </form>
+    <p class="small">Search sends the title and optional surname to Seattle Open Data. Use public book information only. A shared link to a search includes those words and asks the next visitor to run it.</p>
+    <p id="result" role="status"></p>
+    <div id="choose" hidden>
+      <p>Check the author, series number and format. Tick only the records you want to combine. Discs can contain music.</p>
+      <div class="actions"><button id="related">Select all results</button><button id="clear">Clear</button></div>
+      <div id="choices" class="catalogue"></div>
+      <label>Month to mark (leave blank for the busiest month)<input id="custom" type="month" min="2005-04" placeholder="YYYY-MM"></label><div class="actions"><button class="primary" id="apply">Plot selected records</button><span id="picked" role="status"></span></div>
+    </div>
+  </section>
+  <section class="sheet" aria-labelledby="title" id="comparison">
+    <div class="row"><div><h2 id="title" tabindex="-1"></h2><p id="credit"></p></div><div id="release"></div></div>
+    <div class="controls">
+      <label>Marker month<input id="marker" type="month" required min="2005-04" placeholder="YYYY-MM"></label>
+      <label>Time on each side<select id="span"><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option><option value="24">24 months</option></select></label>
+      <label>Format<select id="format"></select></label>
+    </div>
+    <button id="reset" hidden>Restore release month</button><p id="invalid" role="status"></p>
+    <div id="display">
+      <div class="metrics" aria-live="polite">
+        <div><span id="before-label">Before</span><strong id="before"></strong><small id="before-note"></small></div>
+        <div class="accent"><span id="event-label">Release month</span><strong id="during"></strong><small id="during-note"></small></div>
+        <div><span id="after-label">After</span><strong id="after"></strong><small id="after-note"></small></div>
+      </div>
+      <p id="insight"></p>
+      <div class="row"><h3>Monthly checkouts</h3><button id="extent" aria-pressed="false">Show all years</button></div>
+      <div id="chart" role="img" aria-describedby="peak"></div>
+      <div class="reader">
+        <output id="reading" for="scrub"></output>
+        <input id="scrub" type="range" min="0" max="24" value="12" aria-label="Inspect a month">
+      </div>
+      <p id="peak" class="small"></p>
+      <p id="coverage" class="small"></p>
+      <p class="small">These are Seattle loans, not individual readers or Canadian totals. New copies, publicity and changes in access can all affect borrowing. The timing alone cannot tell us why it changed.</p>
+      <div class="actions"><button id="share">Copy comparison link</button><button id="download">Download CSV</button><span id="copied" role="status"></span></div>
+      <input id="fallback" aria-label="Comparison link" readonly hidden>
+      <details id="records"><summary id="record-label">Included catalogue records</summary><div id="included" class="catalogue"></div><a id="query">Open Seattle’s underlying rows (JSON)</a></details>
+      <details id="table-view"><summary>Monthly figures</summary><div class="table-box">
+        <table><caption id="caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">Checkouts</th><th scope="col">Period</th></tr></thead><tbody id="data"></tbody></table>
+      </div></details>
+    </div>
+  </section>
+  <section id="compare"><h2>Did every book get a boost?</h2>
+    <p>Choose a row to see its history. These examples use each U.S. release month, all included formats and the same number of months on either side. The release month stays separate.</p>
+    <div class="actions"><label>Rank by<select id="sort"><option value="change">Percentage change</option><option value="difference">Extra checkouts</option><option value="after">Checkouts after release</option></select></label><span id="rank-period" class="small"></span></div>
+    <div id="ranks"></div>
+  </section>
+</div>
+<section id="method"><h2>Reading the records</h2>
+<p><a href="https://data.seattle.gov/Community-and-Culture/Checkouts-by-Title/tmmm-ytt6">Seattle Public Library · Checkouts by Title</a> is a public-domain monthly count series starting in April 2005. Seattle is a nearby U.S. comparison for Canadian readers. Results describe this library system alone. The date beside each example links to its U.S. film opening or series debut, which can differ from a festival screening or Canadian release.</p>
+<p>The saved examples match the start of a title and a creator surname. We exclude known graphic adaptations of The Handmaid’s Tale and The Breadwinner and the Breadwinner trilogy. A match can miss editions, including translations, or combine works with similar names. Open the catalogue records to see which labels went in. Live results let you select the labels yourself.</p>
+<p>We sum matching print, e-book, digital audiobook and audio disc rows in each month. A label can group several editions. A missing month means no matching row, which could reflect no loans, unavailable copies or incomplete reporting. We leave gaps and withhold percentage changes unless both periods have every month represented. A month with some matches may still lack individual formats. The marker month never enters either total.</p>
+<p><a href="../">Canadian reading desk</a> · <a href="https://github.com/jsdyer/bookgraveyard">Source code</a> · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
+</section>
+</main>
+</body></html>

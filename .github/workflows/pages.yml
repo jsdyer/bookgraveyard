@@ -44,6 +44,15 @@ jobs:
           else
             python3 scripts/poetry_shelf.py
           fi
+      - name: Refresh Seattle checkout histories
+        id: checkouts
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        timeout-minutes: 6
+        continue-on-error: true
+        run: python3 scripts/borrow_waves.py
+      - name: Report retained checkout capture
+        if: steps.checkouts.outcome == 'failure'
+        run: echo "::warning::Seattle checkout refresh failed. Keeping the previous validated histories."
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -95,6 +104,7 @@ jobs:
           path: |
             web/sources/google-books.json
             web/sources/poetry.json
+            web/sources/borrow-waves.json
           retention-days: 1
       - name: Package Pages site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.identity.outputs.publish == 'true'
@@ -120,11 +130,12 @@ jobs:
           mkdir -p web/sources
           cp public-record/google-books.json web/sources/google-books.json
           cp public-record/poetry.json web/sources/poetry.json
-          git add -- web/sources/google-books.json web/sources/poetry.json
+          cp public-record/borrow-waves.json web/sources/borrow-waves.json
+          git add -- web/sources/google-books.json web/sources/poetry.json web/sources/borrow-waves.json
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Retain checked book and poetry records'
+            git commit -m 'Retain checked book, poetry and borrowing records'
             git push origin HEAD:main
           fi
   deploy:
