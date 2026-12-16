@@ -9,7 +9,7 @@ The opening screen uses a small, dated real Open Library capture. **Search books
 
 **Expand or customize:** edit `web/config.json` to change `defaultSearch`, add any number of `presets`, or change page sizes and timeouts. Each query has `query`, `field` (`all`, `title`, `author`, `subject`), `from`, `to`, `access` (`any`, `public`, `borrowable`, `no_ebook`) and `sort` (`relevance`, `old`, `new`). Visitors can type searches beyond these presets. After changing the opening search, run `python3 scripts/refresh_data.py` once; review `web/data/opening.json`, then run the normal checks and commit to `main`. The Pages workflow builds and publishes the change. Open Library search uses public access. Open Library asks the owner to register the application/use case using the form linked in its API documentation.
 Try E. Pauline Johnson’s Legends of Vancouver or Nellie McClung’s Sowing Seeds in Danny. Sort by estimated reading time, open a sample from a particular book, then step between passages and share the link. Shelf labels describe a subject or author connection. Reading time divides a counted mirrored text by your chosen words-per-minute rate; it is an estimate, not an audiobook duration. Random passages are preserved, bounded samples of these public-domain-labelled texts, with source links and no invented printed page numbers. EPUB labels describe the specific Archive mirror; the Gutenberg formats link lets you check other editions. Save a separate Canadian reading list locally or export/import JSON; the existing general Open Library shelf is preserved.
-Choose an edition on the reading desk to trace its Open Library ISBN into the cross-check view. Enter an ISBN from a printed book, compare the two catalogues, or try a curated Canadian edition.
+Choose an edition on the reading desk to trace its Open Library ISBN into the cross-check view. Enter an ISBN from a printed book, compare the two catalogues, or try a book by a Canadian author.
 Open Poetry to compare two poems. Search a remembered phrase in PoetryDB, use a result for A or B, and jump to the matching line. Find books opens related Project Gutenberg records by language. Try E. Pauline Johnson’s poetry and follow a collection back to Open Library to compare editions.
 Open Borrow Waves to compare Seattle Public Library checkouts before and after a U.S. film or series premiere. Start with Yann Martel’s Life of Pi, switch between print and e-books or inspect the full history. Choose Find another title or Seattle borrowing on a reading desk result. Select the matching catalogue labels and set any month. Check the creator and format, since near matches can include other works. Only complete periods get a percentage change. These are Seattle checkouts. Timing alone does not explain a change.
 <!-- /coolcode:guide -->
@@ -37,7 +37,7 @@ Choose **Lines of a poem** and search for Autumn. Try one result in A and anothe
 
 Open [ISBN cross-check](https://coolcode.ca/bookgraveyard/google-books/) in the navigation above the main tool.
 
-The [Google Books Volumes API](https://developers.google.com/books/docs/v1/using) checks three curated Canadian editions at publication. GitHub Actions reads the `GOOGLE_BOOKS_API_KEY` secret. Run `python scripts/google_books.py` with that variable to refresh. An exact match requires the supplied ISBN-13 among a returned volume's identifiers, searching the first five matches. The public file `web/sources/google-books.json` keeps the ISBN, match outcome and check time. Book Graveyard supplies its own edition labels and links to Google Books for the record and any preview.
+The [Google Books Volumes API](https://developers.google.com/books/docs/v1/using) checks three ISBNs for books by Canadian authors at publication. GitHub Actions reads the `GOOGLE_BOOKS_API_KEY` secret. Run `python scripts/google_books.py` with that variable to refresh. An exact match requires the supplied ISBN-13 among a returned volume's identifiers, searching the first five matches. The public file `web/sources/google-books.json` keeps the ISBN, match outcome and check time. Book Graveyard supplies its own edition labels and links to Google Books for the record and any preview.
 
 Use `[build-only]` in the commit message for a presentation or client-only release that reuses the existing checked Google Books and poetry records. Scheduled and manual refreshes still run as usual.
 
@@ -56,7 +56,7 @@ No Gutendex demonstration service, proxies, automatic visitor book downloads or 
 
 ## API registration and traffic
 
-Public metadata reads need **no key or login**. The owner should complete **Registering Your Application** on [Open Library's current API page](https://openlibrary.org/developers/api). The provider asks for this use-case registration; it is separate from a visitor account needed for some borrowing. No form has been submitted on the owner's behalf.
+Open Library metadata reads need **no key or login**. The owner should complete **Registering Your Application** on [Open Library's current API page](https://openlibrary.org/developers/api). The provider asks for this use-case registration; it is separate from a visitor account needed for some borrowing. No form has been submitted on the owner's behalf.
 
 Suggested application description for the form:
 
@@ -125,6 +125,12 @@ EPUB availability is read from the exact mirror’s file list, never inferred fr
 Canadian-list book IDs persist only when Save is chosen, under `coolcode:bookgraveyard:canadian-list`, separate from the older general shelf. JSON import/export includes only IDs; no passage or visitor query is uploaded. The random button chooses among filtered sample passages. A fragment such as #book=legendsofvancouv03478gut&sample=1 identifies a sample in this edition. A future refresh can change its wording or order. Update the example links in web/index.html when retiring a featured book.
 
 An optional `epubCatalogue` can identify a reviewed Standard Ebooks publication page. The collector checks that it currently offers an EPUB link, and the UI labels it as a separate edition. It never treats that EPUB as the same text/word count or a verified download of the Archive mirror.
+
+### Potential publisher data
+
+**BiblioShare access, reviewed December 16, 2026.** Book Graveyard makes no BiblioShare requests and stores no BiblioShare records. [BookNet Canada’s service page and waitlist](https://booknetcanada.ca/bibliographic-data-distribution/) describe the pause on new token requests during redevelopment. Review the new service and confirm access before adding lookups. A waitlist entry or token alone does not authorize a retained index. [BookNet’s terms](https://booknetcanada.ca/biblioshare-web-services-terms-of-service/) require explicit written consent for harvesting or indexing. Confirm retention and public display rights before including any sample records.
+
+BiblioShare covers books for the Canadian market. Availability or pricing in Canada cannot establish that an author is Canadian, and older or international editions may be missing. Keep author connections, subject, publication location and sales market distinct.
 
 ## HathiTrust linked copies
 
