@@ -27,6 +27,10 @@ function selection(row) {
   return text;
 }
 
+function markerFor(b){
+  return b.month||b.groups.flatMap(g=>Object.keys(g.months)).sort().at(-1);
+}
+
 function show(next,marker,kind='') {
   book=next;
   $('books').value=book.id;
@@ -34,7 +38,7 @@ function show(next,marker,kind='') {
   $('credit').textContent=book.author||'Your Seattle search';
   $('marker').value=marker;
   $('release').replaceChildren();
-  if(book.id) $('release').append(link(book.release+' · U.S. '+label(book.month),book.source));
+  if(book.month) $('release').append(link(book.release+' · U.S. '+label(book.month),book.source));
   else $('release').append(make('small','Your marker · no verified release date'));
   $('release').append(link('Find editions','../#'+new URLSearchParams({bookTitle:book.title})));
   $('query').href=book.query;
@@ -80,10 +84,20 @@ function update() {
   $('copied').textContent='';
   $('fallback').hidden=true;
   $('invalid').textContent='';
+  $('related-month')?.remove();
   $('display').hidden=!valid(month());
   if($('display').hidden) {
     $('invalid').textContent='Choose a month between '+label(first)+' and '+label(today)+'.';
     return;
+  }
+  if(book.id) {
+    const match=Object.keys(media).find(kind=>(!format()||kind===format())&&book.groups.some(g=>g.format===kind&&g.months[month()]));
+    if(match){
+      const args=new URLSearchParams({book:book.id,month:month(),format:match});
+      const monthly=link('Compare '+media[match].toLowerCase()+' in '+label(month()),'./monthly/?'+args);
+      monthly.id='related-month';
+      $('release').append(monthly);
+    }
   }
   $('reset').hidden=!book.month||month()===book.month;
   data=timeline(book.groups,month(),span(),format(),mode,today);
@@ -110,7 +124,7 @@ function update() {
 
 function rank() {
   const field=$('sort').value;
-  const items=saved.books.map(b=>{
+  const items=saved.books.filter(b=>b.month).map(b=>{
     const d=timeline(b.groups,b.month,span(),'',false,today);
     const v=d.change==null?null:field==='change'?Number(d.change.toFixed(1)):field==='after'?d.after.sum:d.after.sum-d.before.sum;
     return {b,v,before:d.before.sum,after:d.after.sum};
@@ -127,7 +141,7 @@ function rank() {
     bar.append(fill);
     btn.append(text,bar,make('b',v==null?'—':field==='after'?num(v):signed(v)+(field==='change'?'%':'')));
     btn.onclick=()=>{
-      mode=false; toggle(false); show(b,b.month); $('title').focus();
+      mode=false; toggle(false); show(b,markerFor(b)); $('title').focus();
       $('comparison').scrollIntoView({block:'start'});
     };
     return btn;
@@ -231,7 +245,7 @@ function restore() {
     toggle(true);
     $('result').textContent='Press Search Seattle to check these words. The chart below still shows an example.';
   }
-  show(chosen,valid(m)&&!buttons.has('q')?m:chosen.month,buttons.has('q')?'':buttons.get('format'));
+  show(chosen,valid(m)&&!buttons.has('q')?m:markerFor(chosen),buttons.has('q')?'':buttons.get('format'));
   rank();
 }
 
@@ -245,7 +259,7 @@ async function start() {
   custom.disabled=true;
   $('books').add(custom);
   for(const b of saved.books) $('books').add(new Option(b.title+' · '+b.author,b.id));
-  $('books').onchange=()=>{const b=saved.books.find(b=>b.id===$('books').value);mode=false;toggle(false);show(b,b.month);};
+  $('books').onchange=()=>{const b=saved.books.find(b=>b.id===$('books').value);mode=false;toggle(false);show(b,markerFor(b));};
   $('toggle').onclick=()=>toggle($('finder').hidden);
   $('search-form').onsubmit=search;
   $('marker').max=$('custom').max=today;

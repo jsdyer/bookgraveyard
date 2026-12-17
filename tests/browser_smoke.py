@@ -243,6 +243,32 @@ def main():
                 assert page.input_value('#format')==''
                 assert not seattle
                 page.screenshot(path=str(screenshots/'borrow-compare.png'))
+                page.locator('.tool-views a[href="./monthly/"]').click()
+                page.click('#vintage')
+                expect(page.locator('#year')).to_have_value('2006')
+                expect(page.locator('#coverage')).to_contain_text('titles have a record')
+                assert page.locator('#shelf a:first-child').count() >= 20
+                assert 'month=2006-11&format=BOOK' in page.locator('#watch').get_attribute('href')
+                page.set_viewport_size({'width':320,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.select_option('#format','AUDIOBOOK')
+                page.select_option('#order','count')
+                assert page.locator('#shelf a:first-child').count()>0
+                with page.expect_download() as download:
+                    page.click('#download')
+                assert download.value.suggested_filename=='seattle-2006-11-AUDIOBOOK.csv'
+                page.click('#vintage')
+                title=page.locator('#shelf a:first-child').first.inner_text()
+                page.locator('#shelf a:first-child').first.click()
+                expect(page.locator('#title')).to_have_text(title)
+                expect(page.locator('#marker')).to_have_value('2006-11')
+                expect(page.locator('#format')).to_have_value('BOOK')
+                assert page.locator('#ranks button').count()==10
+                page.click('#related-month')
+                expect(page.locator('#headline')).to_have_text(title)
+                assert '&book=' in page.locator('#watch').get_attribute('href')
+                assert not seattle
+                page.set_viewport_size({'width':1280,'height':920})
                 page.goto(f'http://127.0.0.1:{server.server_port}/bookgraveyard/borrow-waves/#q=Another+work&month=2018-05')
                 expect(page.locator('#words')).to_have_value('Another work')
                 assert not seattle

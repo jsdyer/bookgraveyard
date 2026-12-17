@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from html import escape
 import google_books
+import borrow_waves
 import json
 from pathlib import Path
 import re
@@ -70,6 +71,11 @@ def build(root=ROOT):
         as_of = datetime.fromisoformat(waves["checked_at"])
         if as_of.tzinfo is None or not waves["books"] or any(not b["groups"] for b in waves["books"]):
             raise ValueError("Invalid Seattle Public Library capture")
+        settings = json.loads((stage / "borrow-waves/settings.json").read_text(encoding="utf-8"))
+        shelf = borrow_waves.monthly(waves, settings)
+        (stage / "sources/borrowed-pages.json").write_text(
+            json.dumps(shelf, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+        )
         (stage / "sources/borrow-waves-status.json").write_text(
             json.dumps({"checked_at": as_of.astimezone(timezone.utc).isoformat(), "records": len(waves["books"])}) + "\n",
             encoding="utf-8",

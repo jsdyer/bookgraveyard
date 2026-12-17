@@ -1,4 +1,5 @@
 """Refresh the reviewed examples using Seattle Public Library's public monthly counts."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -28,22 +29,26 @@ def endpoint(item, limit):
     })
 
 
+def matches(item, title, creator):
+    name, prefix = title.casefold(), item["title"].casefold()
+    return (name.startswith(prefix) and (len(name) == len(prefix) or not name[len(prefix)].isalnum())
+            and item["surname"].casefold() in creator.casefold()
+            and not any(s.casefold() in name for s in item.get("exclude", [])))
+
+
 def collect(item, rows, limit):
     if not isinstance(rows, list) or not 0 < len(rows) <= limit:
         raise ValueError("Missing or truncated checkout records")
     groups = {}
-    prefix = item["title"].casefold()
     for row in rows:
         title = row["title"]
         creator = row.get("creator", "")
-        name = title.casefold()
-        # Requiring the title at the beginning drops study guides and sequels
-        # whose subtitles contain the original title.
-        if (not name.startswith(prefix) or (len(name) > len(prefix) and name[len(prefix)].isalnum())
-                or item["surname"].casefold() not in creator.casefold()
-                or any(s.casefold() in name for s in item.get("exclude", []))):
+        if not matches(item, title, creator):
             continue
-        year, month, count = [int(row[k]) for k in ("checkoutyear", "checkoutmonth", "checkouts")]
+        fields = [str(row[k]) for k in ("checkoutyear", "checkoutmonth", "checkouts")]
+        if not all(re.fullmatch("[0-9]+", field) for field in fields):
+            raise ValueError("Non-integer checkout field")
+        year, month, count = map(int, fields)
         medium = row["materialtype"]
         key = f"{year:04d}-{month:02d}"
         if not (1 <= month <= 12 and "2005-04" <= key <= datetime.now(timezone.utc).strftime("%Y-%m")
@@ -67,28 +72,87 @@ def totals(groups):
     return by_month
 
 
+def shelf(settings):
+    items = settings["examples"] + settings.get("archive", [])
+    ids = set()
+    for item in items:
+        key = item["id"]
+        if not re.fullmatch("[a-z0-9-]+", key) or key in ids:
+            raise ValueError("Unique book id required")
+        ids.add(key)
+        if item in settings["examples"]:
+            if not item["source"].startswith("https://") or not re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", item["month"]):
+                raise ValueError("Check release source and month")
+    if not items:
+        raise ValueError("Empty reading list")
+    return items
+
+
+def monthly(snapshot, settings):
+    """Build the shared shelf from the checked catalogue labels. Gaps stay null."""
+    items, books = shelf(settings), snapshot["books"]
+    if [b["id"] for b in books] != [item["id"] for item in items]:
+        raise ValueError("Shelf and download disagree")
+    checked = datetime.fromisoformat(snapshot["checked_at"])
+    if checked.tzinfo is None:
+        raise ValueError("Check date must have a timezone")
+    labels, result = set(), []
+    for book, item in zip(books, items):
+        if (any(book.get(k) != v for k, v in item.items())
+                or book["query"] != endpoint(item, settings["rowLimit"])):
+            raise ValueError("Unexpected title or query")
+        months, count = {}, 0
+        for group in book["groups"]:
+            title, author, medium = group["title"], group["author"], group["format"]
+            label = title, author, medium
+            channel = "Physical" if medium in ("BOOK", "SOUNDDISC") else "Digital"
+            if (label in labels or not matches(item, title, author) or not group["months"]
+                    or medium not in FORMATS or group["channel"] != channel):
+                raise ValueError("Duplicate or invalid catalogue label")
+            labels.add(label)
+            column = FORMATS.index(medium)
+            for month, value in group["months"].items():
+                if (not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month)
+                        or not "2005-04" <= month <= checked.strftime("%Y-%m")
+                        or type(value) is not int or value < 1):
+                    raise ValueError("Invalid monthly value")
+                cells = months.setdefault(month, [None] * len(FORMATS))
+                cells[column] = (cells[column] or 0) + value
+                count += value
+        if (not months or count != book["checkouts"] or
+                not len(book["groups"]) <= book["matchedRows"] <= book["sourceRows"] <= settings["rowLimit"]):
+            raise ValueError("Checkout totals or row counts disagree")
+        result.append({k: book[k] for k in ("id", "title", "author")} | {"months": dict(sorted(months.items()))})
+    return {"schema": 1, "checked": snapshot["checked_at"], "formats": list(FORMATS), "books": result}
+
+
 def refresh(settings, previous, fetch):
     limit = settings["rowLimit"]
-    books = []
-    for item in settings["examples"]:
-        key = item["id"]
-        if not re.fullmatch("[a-z0-9-]+", key) or any(b["id"] == key for b in books):
-            raise ValueError("Unique book id required")
-        if not item["source"].startswith("https://") or not re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", item["month"]):
-            raise ValueError("Check release source and month")
+    items = shelf(settings)
+    old_books = {b["id"]: b for b in previous.get("books", [])}
+    if old_books.keys() - {b["id"] for b in items}:
+        raise ValueError("Review removed books before refreshing")
+
+    def fetch_book(item):
         url = endpoint(item, limit)
-        groups = collect(item, fetch(url), limit)
-        values = totals(groups)
-        before = next((b for b in previous.get("books", []) if b["id"] == key), None)
-        if before:
-            old = totals(before["groups"])
-            if any(k not in values for k in old) or sum(values[k] for k in old) < sum(old.values()) * 0.9:
-                raise ValueError(f"Lost months or unexpected drop for {key}")
-        books.append({**item, "query": url, "groups": groups})
-        print(item["title"], min(values), max(values), len(groups), sum(values.values()), flush=True)
-    if not books:
-        raise ValueError("Empty reading list")
-    return {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "books": books}
+        rows = fetch(url)
+        groups = collect(item, rows, limit)
+        accepted = [r for r in rows if matches(item, r["title"], r.get("creator", ""))]
+        key = item["id"]
+        if key in old_books:
+            for medium in FORMATS:
+                old = totals(g for g in old_books[key]["groups"] if g["format"] == medium)
+                new = totals(g for g in groups if g["format"] == medium)
+                if old.keys() - new.keys() or sum(new[k] for k in old) < sum(old.values()) * 0.9:
+                    raise ValueError(f"Lost months or unexpected drop for {key} ({medium})")
+        return {**item, "query": url, "groups": groups, "matchedRows": len(accepted),
+                "sourceRows": len(rows), "checkouts": sum(int(r["checkouts"]) for r in accepted)}
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        books = list(pool.map(fetch_book, items))
+    snapshot = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "books": books}
+    monthly(snapshot, settings)
+    return snapshot
 
 
 def main():

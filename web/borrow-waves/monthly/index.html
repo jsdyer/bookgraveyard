@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrowed Pages · Seattle book checkouts by month since 2005 · Book Graveyard</title>
+<meta name="description" content="See which books made a comeback at Seattle Public Library. Compare print, e-book and audiobook checkouts with the same month a year earlier, going back to April 2005.">
+<link rel="canonical" href="https://coolcode.ca/bookgraveyard/borrow-waves/monthly/">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../waves.css"><link rel="stylesheet" href="./monthly.css">
+<script defer src="/assets/tool-layout.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body data-tool-id="bookgraveyard">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav aria-label="Page"><a href="../../#shelf-section">Your shelf</a><a href="#method">How we count</a></nav></header>
+<nav class="tool-views" aria-label="Tool views"><a href="../../">Reading desk</a><a href="../">Borrow Waves</a><a href="./" aria-current="page">Borrowed Pages</a><a href="../../poetry/">Poetry</a><a href="../../google-books/">ISBN cross-check</a></nav>
+<main id="main" class="source-view waves">
+<div class="intro-row">
+  <div><p class="eyebrow">Seattle Public Library · Monthly archive</p><h1>Borrowed <em>Pages</em></h1></div>
+  <p>Which books made a comeback? Pick a month to compare a handpicked shelf with the same month one year earlier.</p>
+</div>
+<p role="status" id="loading">Opening the Seattle archive…</p>
+<noscript>Turn on JavaScript to compare months.</noscript>
+<div id="content" hidden>
+  <div class="controls">
+    <label>Year<select id="year"></select></label>
+    <label>Month<select id="month"></select></label>
+    <label>Format · titles with records<select id="format"></select></label>
+    <label>Show first<select id="order"><option value="rise">Biggest rises</option><option value="count">Most checkouts</option></select></label>
+  </div>
+  <div class="shortcuts"><button id="prev" aria-label="Previous month">←</button><button id="next" aria-label="Next month">→</button><button id="vintage">Try Nov 2006</button><button id="latest">Latest</button></div>
+  <section class="story" aria-live="polite" aria-atomic="true">
+    <div><p class="eyebrow" id="period"></p><h2 id="headline"></h2><p id="story"></p></div>
+    <div id="bars"></div>
+  </section>
+  <p id="coverage"></p>
+  <div class="row"><a id="watch" class="button">Rank this month in Chart Watch →</a><button id="download">Download CSV</button></div>
+  <p class="small">Choose a title to explore its history. A dash means there’s no matching record for that month and format.</p>
+  <div class="shelf" role="list" id="shelf" aria-label="Books with checkout records"></div>
+</div>
+<section id="method">
+  <h2>How we count</h2>
+  <p>These are checkouts for a small selection of books in one U.S. library system. The selection includes Canadian authors. Seattle’s full catalogue would give a different ranking. Each book can be checked out many times.</p>
+  <p>We match titles and creators in <a href="https://data.seattle.gov/Community-and-Culture/Checkouts-by-Title/tmmm-ytt6">Seattle Public Library’s Checkouts by Title</a>. We add each matching row once, even when it lists several ISBNs. We exclude known sequels and adaptations. Editions can be missed or grouped together. Open any title to inspect the catalogue labels and source query.</p>
+  <p>Each rise is the difference in checkouts for the same format twelve months apart. We show only books with a record in the selected month. Earlier gaps can reflect availability, no borrowing or incomplete reporting. We leave those comparisons blank. Format availability changes over time.</p>
+  <p id="receipt"></p>
+</section>
+</main></body></html>
